@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard{% if video_id %} <span class="muted" style="font-size:1rem">(เฉพาะวิดีโอ #{{ video_id }} — <a href="{{ url_for('dashboard') }}">ดูทั้งหมด</a>)</span>{% endif %}</h1>
+
+<div class="stats">
+  <div class="stat alert"><b>{{ stats.total }}</b>เหตุการณ์บุกรุกทั้งหมด</div>
+  <div class="stat"><b>{{ stats.flagged }}</b>วิดีโอที่พบการบุกรุก</div>
+  <div class="stat"><b>{{ stats.videos }}</b>วิดีโอที่ประมวลผล</div>
+</div>
+
+<section class="panel">
+  <h2>จำนวนเหตุการณ์ต่อวิดีโอ</h2>
+  {% if stats.per_video %}<canvas id="chart" height="90" style="cursor:default"></canvas>
+  {% else %}<p class="muted">ยังไม่มีข้อมูล</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>เหตุการณ์ล่าสุด</h2>
+  {% if events %}
+  <table>
+    <thead><tr><th>ภาพ</th><th>เวลาที่เกิดเหตุ</th><th>โซน</th><th>วิดีโอ</th><th>วินาทีที่</th><th></th></tr></thead>
+    <tbody>
+    {% for e in events %}
+      <tr>
+        <td><img class="thumb" src="{{ url_for('static', filename=e.image_path) }}" alt="หลักฐานเหตุการณ์ #{{ e.id }}"></td>
+        <td>{{ e.detected_at }}</td>
+        <td>{{ e.zone_name }}</td>
+        <td>{{ e.video_name }}</td>
+        <td>{{ e.event_time|mmss }}</td>
+        <td><a href="{{ url_for('event_detail', event_id=e.id) }}">รายละเอียด</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">ยังไม่พบเหตุการณ์บุกรุก อัปโหลดวิดีโอและกำหนดโซนเพื่อเริ่มตรวจจับ</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>ตั้งค่าการตรวจจับ</h2>
+  <form method="post" action="{{ url_for('update_settings') }}" class="row">
+    <div><label for="c">ความมั่นใจขั้นต่ำ (0.05–0.99)</label>
+      <input id="c" name="conf_threshold" type="number" step="0.05" min="0.05" max="0.99" value="{{ settings.conf_threshold }}"></div>
+    <div><label for="d">อยู่ในโซนอย่างน้อย (วินาที)</label>
+      <input id="d" name="min_dwell_seconds" type="number" step="0.5" min="0" max="60" value="{{ settings.min_dwell_seconds }}"></div>
+    <div><label for="k">ไม่แจ้งซ้ำคนเดิมภายใน (วินาที)</label>
+      <input id="k" name="cooldown_seconds" type="number" step="1" min="0" max="3600" value="{{ settings.cooldown_seconds }}"></div>
+    <div><label for="s">ประมวลผลทุก N เฟรม</label>
+      <input id="s" name="frame_stride" type="number" step="1" min="1" max="30" value="{{ settings.frame_stride }}"></div>
+    <button type="submit">บันทึกการตั้งค่า</button>
+  </form>
+</section>
+
+{% if stats.per_video %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const rows = {{ stats.per_video|tojson }};
+new Chart(document.getElementById('chart'), {
+  type: 'bar',
+  data: { labels: rows.map(r => r.filename), datasets: [{ label: 'เหตุการณ์', data: rows.map(r => r.n), backgroundColor: '#2D5F86' }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+</script>
+{% endif %}
+{% endblock %}

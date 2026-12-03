@@ -1,0 +1,3 @@
+video,event_id,start_sec,end_sec,zone,note
+clip01.mp4,1,12.0,18.5,zone_A,คนเดินเข้าโซน
+clip01.mp4,2,40.2,43.0,zone_A,คนที่สองเข้าโซน

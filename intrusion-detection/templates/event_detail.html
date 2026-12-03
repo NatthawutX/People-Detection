@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}เหตุการณ์ #{{ event.id }}{% endblock %}
+{% block content %}
+<h1>เหตุการณ์บุกรุก #{{ event.id }}</h1>
+<section class="panel">
+  <img class="evidence" src="{{ url_for('static', filename=event.image_path) }}" alt="ภาพหลักฐานเหตุการณ์ #{{ event.id }}">
+</section>
+<section class="panel">
+  <dl>
+    <dt>วัน-เวลาที่ตรวจพบ</dt><dd>{{ event.detected_at }}</dd>
+    <dt>พื้นที่</dt><dd>{{ event.zone_name }}</dd>
+    <dt>วิดีโอ</dt><dd>{{ event.video_name }}</dd>
+    <dt>เข้าโซนที่วินาทีที่</dt><dd>{{ event.entered_sec|mmss }}</dd>
+    <dt>แจ้งเหตุที่วินาทีที่</dt><dd>{{ event.event_time|mmss }}</dd>
+    <dt>หมายเลขติดตาม</dt><dd>{{ event.track_id }}</dd>
+    <dt>ความมั่นใจ</dt><dd>{{ '%.2f'|format(event.confidence) }}</dd>
+  </dl>
+</section>
+<a href="{{ url_for('dashboard') }}">← กลับไป Dashboard</a>
+{% endblock %}

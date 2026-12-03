@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>อัปโหลดวิดีโอเพื่อตรวจจับการบุกรุก</h1>
+<section class="panel">
+  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="row">
+    <div>
+      <label for="video">ไฟล์วิดีโอ (.mp4 .avi .mov .mkv)</label>
+      <input id="video" type="file" name="video" accept=".mp4,.avi,.mov,.mkv" required>
+    </div>
+    <button type="submit">อัปโหลดและกำหนดพื้นที่</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>วิดีโอที่อัปโหลดแล้ว</h2>
+  {% if videos %}
+  <table>
+    <thead><tr><th>ไฟล์</th><th>ความยาว</th><th>สถานะ</th><th></th></tr></thead>
+    <tbody>
+    {% for v in videos %}
+      <tr>
+        <td>{{ v.filename }}</td>
+        <td>{{ v.duration|mmss }}</td>
+        <td>
+          {% if v.status == 'done' %}<span class="tag ok">เสร็จแล้ว</span>
+          {% elif v.status in ('queued','processing') %}<span class="tag run">กำลังประมวลผล</span>
+          {% elif v.status == 'error' %}<span class="tag bad">ผิดพลาด</span>
+          {% else %}<span class="tag">รอกำหนดโซน</span>{% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('zone_editor', video_id=v.id) }}">กำหนดโซน</a> ·
+          <a href="{{ url_for('video_status_page', video_id=v.id) }}">ผลการประมวลผล</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">ยังไม่มีวิดีโอ เริ่มต้นด้วยการอัปโหลดไฟล์ด้านบน</p>{% endif %}
+</section>
+{% endblock %}

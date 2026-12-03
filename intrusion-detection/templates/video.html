@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}ผลการประมวลผล{% endblock %}
+{% block content %}
+<h1>ผลการประมวลผล</h1>
+<p class="muted">{{ video.filename }}</p>
+<section class="panel">
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barwrap"><div id="bar"></div></div>
+  <p id="msg" style="margin-bottom:0">กำลังตรวจสอบสถานะ…</p>
+</section>
+<p id="after" hidden>
+  <a class="btn" id="dashlink" href="{{ url_for('dashboard', video_id=video.id) }}">ดูเหตุการณ์ของวิดีโอนี้</a>
+  <a href="{{ url_for('zone_editor', video_id=video.id) }}" style="margin-left:1rem">แก้ไขโซนแล้วประมวลผลใหม่</a>
+</p>
+<script>
+const VID = {{ video.id }};
+const bar = document.getElementById('bar'), msg = document.getElementById('msg');
+async function poll(){
+  const s = await (await fetch(`/status/${VID}`)).json();
+  bar.style.width = s.progress + '%';
+  document.getElementById('barwrap').setAttribute('aria-valuenow', s.progress);
+  if (s.status === 'done'){
+    const m = s.summary || {};
+    msg.textContent = `เสร็จแล้ว พบเหตุการณ์บุกรุก ${s.events} ครั้ง (ประมวลผล ${m.seconds} วินาที เฉลี่ย ${m.avg_fps} เฟรม/วินาที)`;
+    document.getElementById('after').hidden = false; return;
+  }
+  if (s.status === 'error'){
+    msg.textContent = 'เกิดข้อผิดพลาด: ' + ((s.summary||{}).error || 'ไม่ทราบสาเหตุ');
+    document.getElementById('after').hidden = false; return;
+  }
+  msg.textContent = s.status === 'queued' ? 'รอคิวประมวลผล…' : `กำลังประมวลผล ${s.progress}% (พบเหตุการณ์แล้ว ${s.events} ครั้ง)`;
+  setTimeout(poll, 1500);
+}
+poll();
+</script>
+{% endblock %}
